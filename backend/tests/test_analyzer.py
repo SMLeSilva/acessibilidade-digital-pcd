@@ -121,6 +121,19 @@ def test_aria_labelledby_so_da_nome_se_a_referencia_existir():
     assert len(find_issues(html.format("inexistente"), "button_without_accessible_name")) == 1
 
 
+@pytest.mark.parametrize(
+    "scale, blocks_zoom", [("1", True), ("1.0", True), ("0.5", True), ("10", False), ("1.5", False), ("5", False)]
+)
+def test_maximum_scale_compara_o_valor_numerico(scale, blocks_zoom):
+    html = f'<meta name="viewport" content="width=device-width, maximum-scale={scale}">'
+    assert bool(find_issues(html, "viewport_zoom_disabled")) is blocks_zoom
+
+
+def test_title_de_svg_nao_conta_como_titulo_da_pagina():
+    html = "<html><head></head><body><svg><title>Ícone</title></svg></body></html>"
+    assert len(find_issues(html, "missing_or_empty_title")) == 1
+
+
 def test_issue_tem_os_campos_usados_pela_api():
     [issue] = find_issues("<button></button>", "button_without_accessible_name")
     assert set(issue) == {"rule", "line", "element", "impact", "disabilities_affected", "description"}

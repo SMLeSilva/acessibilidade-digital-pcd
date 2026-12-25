@@ -1,4 +1,6 @@
-﻿from bs4 import BeautifulSoup
+﻿import re
+
+from bs4 import BeautifulSoup
 from bs4.element import Tag
 
 def is_aria_hidden(element: Tag) -> bool:
@@ -193,7 +195,8 @@ def check_table_headers(soup: BeautifulSoup) -> list:
 
 def check_page_title(soup: BeautifulSoup) -> list:
     issues = []
-    title_tag = soup.find('title')
+    # O <title> de um SVG não é o título da página
+    title_tag = next((t for t in soup.find_all('title') if not t.find_parent('svg')), None)
     if not title_tag or not title_tag.get_text(strip=True):
         issues.append({
             "rule": "missing_or_empty_title",
@@ -224,7 +227,8 @@ def check_viewport_zoom_disabled(soup: BeautifulSoup) -> list:
     viewport = soup.find('meta', attrs={'name': 'viewport'})
     if viewport:
         content = viewport.get('content', '').lower()
-        if 'user-scalable=no' in content or 'maximum-scale=1' in content:
+        max_scale = re.search(r'maximum-scale\s*=\s*(\d*\.?\d+)', content)
+        if 'user-scalable=no' in content or (max_scale and float(max_scale.group(1)) <= 1):
             issues.append({
                 "rule": "viewport_zoom_disabled",
                 "line": viewport.sourceline if hasattr(viewport, 'sourceline') else None,
