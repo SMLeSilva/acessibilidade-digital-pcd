@@ -1,17 +1,11 @@
-import React from 'react';
-import { Lightbulb, CheckCircle2, AlertOctagon, AlertTriangle, Info, Hammer } from 'lucide-react';
+import { Lightbulb, CheckCircle2, Hammer } from 'lucide-react';
+import { getImpactStyle } from './impactConfig';
 import type { RecommendationsResponse } from './types';
 
 interface SiteRecommendationsProps {
   data: RecommendationsResponse | null;
   isLoading: boolean;
 }
-
-const IMPACT_CONFIG: Record<string, { color: string; bg: string; icon: React.ReactNode; label: string }> = {
-  critico: { color: 'text-red-700', bg: 'bg-red-50', icon: <AlertOctagon className="w-4 h-4" />, label: 'Crítico' },
-  medio: { color: 'text-orange-700', bg: 'bg-orange-50', icon: <AlertTriangle className="w-4 h-4" />, label: 'Médio' },
-  leve: { color: 'text-blue-700', bg: 'bg-blue-50', icon: <Info className="w-4 h-4" />, label: 'Leve' }
-};
 
 export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProps) => {
   if (isLoading) {
@@ -53,7 +47,7 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
         ) : (
           <div className="space-y-4">
             {recommendations.map((rec, index) => {
-              const impactStyle = IMPACT_CONFIG[rec.impact?.toLowerCase()] || IMPACT_CONFIG.leve;
+              const impactStyle = getImpactStyle(rec.impact);
               return (
                 <div key={index} className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4">
                   <div className="shrink-0 pt-1">
@@ -64,7 +58,7 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
                   <div className="grow">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${impactStyle.bg} ${impactStyle.color}`}>
-                        {impactStyle.icon} Prioridade {impactStyle.label}
+                        <impactStyle.Icon className="w-4 h-4" /> Prioridade {impactStyle.label}
                       </span>
                       <span className="text-xs text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-full">
                         {rec.occurrences} ocorrência{rec.occurrences > 1 ? 's' : ''} encontrada{rec.occurrences > 1 ? 's' : ''}

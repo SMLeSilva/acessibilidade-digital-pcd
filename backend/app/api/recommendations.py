@@ -22,7 +22,9 @@ RECOMMENDATIONS_MAP = {
     "table_header_without_scope": "Adicione o atributo 'scope' nas tags <th> (ex: scope=\"col\" ou scope=\"row\") para definir claramente a qual conjunto de células aquele cabeçalho se refere.",
     "missing_or_empty_title": "Adicione a tag <title> dentro da seção <head> com uma descrição clara e única sobre o propósito da página atual.",
     "iframe_missing_title": "Adicione o atributo 'title' em elementos <iframe> descrevendo seu conteúdo embutido (ex: title=\"Vídeo demonstrativo\").",
-    "viewport_zoom_disabled": "Remova 'user-scalable=no' ou 'maximum-scale=1' da tag meta viewport para permitir que usuários com baixa visão apliquem zoom na página."
+    "viewport_zoom_disabled": "Remova 'user-scalable=no' ou 'maximum-scale=1' da tag meta viewport para permitir que usuários com baixa visão apliquem zoom na página.",
+    "obsolete_animated_tags": "Remova as tags <marquee> e <blink>, que são obsoletas, e apresente o conteúdo como texto estático. Se o movimento for indispensável, ofereça um controle para pausar, parar ou ocultar a animação.",
+    "autofocus_usage": "Evite o atributo 'autofocus' e deixe o foco começar no início da página. Mantenha-o apenas quando o campo for a finalidade principal da página e nenhum conteúdo importante vier antes dele."
 }
 
 @router.get("/{analysis_id}")

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, AlertOctagon, AlertTriangle, Info, Code, Accessibility } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, Code, Accessibility } from 'lucide-react';
+import { getImpactStyle } from './impactConfig';
 
 export interface Issue {
   rule: string;
@@ -13,13 +14,6 @@ export interface Issue {
 interface IssuesDetailsProps {
   issues: Issue[];
 }
-
-const IMPACT_CONFIG: Record<string, { color: string; bg: string; icon: React.ReactNode; label: string }> = {
-  critico: { color: 'text-red-700', bg: 'bg-red-50', icon: <AlertOctagon className="w-4 h-4" />, label: 'Crítico' },
-  serio: { color: 'text-orange-700', bg: 'bg-orange-50', icon: <AlertTriangle className="w-4 h-4" />, label: 'Sério' },
-  moderado: { color: 'text-yellow-700', bg: 'bg-yellow-50', icon: <Info className="w-4 h-4" />, label: 'Moderado' },
-  menor: { color: 'text-blue-700', bg: 'bg-blue-50', icon: <Info className="w-4 h-4" />, label: 'Menor' }
-};
 
 export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -41,7 +35,7 @@ export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
       {isOpen && (
         <div className="p-6 border-t border-slate-100 bg-slate-50/50 space-y-4">
           {issues.map((issue, index) => {
-            const impactStyle = IMPACT_CONFIG[issue.impact.toLowerCase()] || IMPACT_CONFIG.moderado;
+            const impactStyle = getImpactStyle(issue.impact);
             return (
               <div key={index} className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
@@ -49,7 +43,7 @@ export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
                     <h3 className="text-base font-bold text-slate-800">{issue.description}</h3>
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${impactStyle.bg} ${impactStyle.color}`}>
-                        {impactStyle.icon} Impacto {impactStyle.label}
+                        <impactStyle.Icon className="w-4 h-4" /> Impacto {impactStyle.label}
                       </span>
                       <span className="text-xs text-slate-400 flex items-center gap-1 border border-slate-200 px-2 py-1 rounded-md bg-slate-50">
                         <Code className="w-3.5 h-3.5" />

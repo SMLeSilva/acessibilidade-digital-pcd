@@ -29,7 +29,7 @@ Ao final, o sistema gera:
 
 - **Plano de Ação**  
   Recomendações acionáveis agrupadas por prioridade  
-  (Crítico, Sério, Moderado, Menor)
+  (Crítico, Médio, Leve)
 
 ---
 
