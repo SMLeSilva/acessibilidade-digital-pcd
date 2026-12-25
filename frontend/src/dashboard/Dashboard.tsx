@@ -7,26 +7,13 @@ import { CategoryChart } from './CategoryChart';
 import { CategoryDetails } from './CategoryDetails';
 import { SiteRecommendations } from './Recommendations';
 import { IssuesDetails } from './IssuesDetails';
-
-const COLORS = {
-  primary: '#00509d',
-  success: '#10b981',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  neutral: '#e2e8f0'
-};
+import { COLORS, getScoreColor } from './scoreColors';
 
 const CATEGORY_INFO: Record<string, string> = {
   Visual: 'Cores, contrastes e suporte a leitores de tela para pessoas com baixa visão ou cegueira.',
   Motor: 'Facilidade de navegar pelo site usando apenas o teclado ou comandos de voz.',
   Cognitivo: 'Textos claros, design simples e sem distrações que atrapalhem o entendimento.',
   Auditivo: 'Presença de legendas e textos alternativos para conteúdos em áudio e vídeo.'
-};
-
-export const getScoreColor = (score: number) => {
-  if (score >= 80) return COLORS.success;
-  if (score >= 50) return COLORS.warning;
-  return COLORS.danger;
 };
 
 const Dashboard = () => {

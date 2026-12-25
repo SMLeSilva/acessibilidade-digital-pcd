@@ -21,7 +21,7 @@ export const CategoryChart = ({ chartData, getScoreColor }: CategoryChartProps) 
             <Tooltip
               cursor={{ fill: '#f8fafc' }}
               contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
-              formatter={(value: any) => {
+              formatter={(value) => {
                 if (value === undefined || value === null) return ['0%', 'Pontuação'];
                 return [`${Number(value).toFixed(1)}%`, 'Pontuação'];
               }}

@@ -19,8 +19,8 @@ export const useRecommendations = (analysisId?: number) => {
         if (!response.ok) throw new Error('Falha ao buscar o plano de ação.');
         const result: RecommendationsResponse = await response.json();
         setRecommendationsData(result);
-      } catch (err: any) {
-        setErrorRecs(err.message); console.error(err);
+      } catch (err) {
+        setErrorRecs(err instanceof Error ? err.message : 'Falha ao buscar o plano de ação.'); console.error(err);
       } finally {
         setIsLoadingRecs(false);
       }

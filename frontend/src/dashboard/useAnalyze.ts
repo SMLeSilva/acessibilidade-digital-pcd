@@ -22,8 +22,8 @@ export const useAnalyze = () => {
       if (!response.ok) throw new Error(`Erro na API: ${response.statusText}`);
       const result: DashboardData = await response.json();
       setData(result);
-    } catch (err: any) {
-      setError(err.message || 'Falha ao conectar com o servidor.'); console.error(err);
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'Falha ao conectar com o servidor.'); console.error(err);
     } finally {
       setIsLoading(false);
     }
