@@ -11,13 +11,7 @@ import { SiteRecommendations } from './Recommendations';
 import { IssuesDetails } from './IssuesDetails';
 import { COLORS, getScoreColor } from './scoreColors';
 import { toAnalyzableUrl } from './url';
-
-const CATEGORY_INFO: Record<string, string> = {
-  Visual: 'Textos alternativos, rótulos, cabeçalhos, tabelas e zoom, que afetam quem usa leitor de tela ou tem baixa visão. Não avalia contraste.',
-  Motor: 'Ordem de foco (tabindex), link para pular ao conteúdo, foco automático e rótulos de campos. Não testa a navegação real por teclado.',
-  Cognitivo: 'Rótulos, hierarquia de cabeçalhos, nomes de links e botões e tags animadas. Não avalia a clareza da linguagem.',
-  Auditivo: 'Por enquanto, considera apenas o idioma declarado da página. Não avalia legendas, transcrições nem Libras.'
-};
+import { getCategories } from './categories';
 
 const Dashboard = () => {
   const [urlInput, setUrlInput] = useState('');
@@ -33,14 +27,7 @@ const Dashboard = () => {
     return url !== null;
   };
 
-  const chartData = data
-    ? [
-        { name: 'Visual', score: data.scores.visual_score },
-        { name: 'Motor', score: data.scores.motor_score },
-        { name: 'Cognitivo', score: data.scores.cognitive_score },
-        { name: 'Auditivo', score: data.scores.auditory_score }
-      ]
-    : [];
+  const categories = data ? getCategories(data.scores) : [];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 p-6 md:p-8 font-sans">
@@ -68,17 +55,14 @@ const Dashboard = () => {
               <ScoreOverview
                 overallScore={data.scores.overall_score}
                 totalIssues={data.total_issues}
+                categories={categories}
                 getScoreColor={getScoreColor}
                 neutralColor={COLORS.neutral}
               />
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <CategoryChart chartData={chartData} getScoreColor={getScoreColor} />
-                <CategoryDetails
-                  chartData={chartData}
-                  categoryInfo={CATEGORY_INFO}
-                  getScoreColor={getScoreColor}
-                />
+                <CategoryDetails categories={categories} getScoreColor={getScoreColor} />
+                <CategoryChart categories={categories} getScoreColor={getScoreColor} />
               </div>
 
               <SiteRecommendations data={recommendationsData} isLoading={isLoadingRecs} />

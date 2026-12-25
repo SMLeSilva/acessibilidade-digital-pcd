@@ -1,39 +1,41 @@
-import { Info } from 'lucide-react';
+import { formatScore, isScored, type Category } from './categories';
 
 interface CategoryDetailsProps {
-  chartData: Array<{ name: string; score: number }>;
-  categoryInfo: Record<string, string>;
+  categories: Category[];
   getScoreColor: (score: number) => string;
 }
 
-export const CategoryDetails = ({ chartData, categoryInfo, getScoreColor }: CategoryDetailsProps) => {
+export const CategoryDetails = ({ categories, getScoreColor }: CategoryDetailsProps) => {
   return (
     <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-full">
-      <h2 className="text-lg font-bold text-slate-800 mb-2">O que significam essas notas?</h2>
-      <p className="text-sm text-slate-500 mb-6">Entenda o impacto prático de cada categoria na experiência dos seus usuários.</p>
+      <h2 className="text-lg font-bold text-slate-800 mb-2">Como o site funciona para cada pessoa</h2>
+      <p className="text-sm text-slate-600 mb-6">Quanto maior a nota, menos problemas encontramos para esse grupo.</p>
 
-      <div className="space-y-6">
-        {chartData.map((item) => (
-          <div key={item.name}>
-            <div className="flex justify-between items-baseline mb-1">
-              <span className="font-semibold text-slate-800">{item.name}</span>
-              <span className="font-bold text-slate-900">{item.score.toFixed(1)}%</span>
+      <ul className="space-y-6">
+        {categories.map((category) => (
+          <li key={category.shortName}>
+            <div className="flex justify-between items-baseline gap-4 mb-1">
+              <span className="font-semibold text-slate-800">{category.name}</span>
+              {isScored(category) ? (
+                <span className="font-bold text-slate-900">{formatScore(category.score)}</span>
+              ) : (
+                <span className="text-sm font-semibold text-slate-600 text-right">Ainda não avaliamos</span>
+              )}
             </div>
 
-            <p className="text-xs text-slate-500 mb-2 flex items-start gap-1.5">
-              <Info className="w-3.5 h-3.5 mt-0.5 text-slate-400 shrink-0" />
-              {categoryInfo[item.name]}
-            </p>
+            {isScored(category) && (
+              <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mb-2">
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${category.score}%`, backgroundColor: getScoreColor(category.score) }}
+                />
+              </div>
+            )}
 
-            <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-1000"
-                style={{ width: `${item.score}%`, backgroundColor: getScoreColor(item.score) }}
-              ></div>
-            </div>
-          </div>
+            <p className="text-sm text-slate-600">{category.info}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 };
