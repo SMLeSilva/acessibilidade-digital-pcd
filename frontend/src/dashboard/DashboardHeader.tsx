@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, AlertCircle, Activity, Info, CheckCircle2 } from 'lucide-react';
+import { Search, AlertCircle, Activity, Info, CheckCircle2, RefreshCw } from 'lucide-react';
 
 interface DashboardHeaderProps {
   urlInput: string;
@@ -8,9 +8,14 @@ interface DashboardHeaderProps {
   isLoading: boolean;
   error: string | null;
   analyzedUrl?: string;
+  analyzedAt?: string;
+  onReanalyze: () => void;
 }
 
-export const DashboardHeader = ({ urlInput, setUrlInput, handleAnalyze, isLoading, error, analyzedUrl }: DashboardHeaderProps) => {
+const formatDate = (isoDate: string) =>
+  new Date(isoDate).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' });
+
+export const DashboardHeader = ({ urlInput, setUrlInput, handleAnalyze, isLoading, error, analyzedUrl, analyzedAt, onReanalyze }: DashboardHeaderProps) => {
   return (
     <header className="mb-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
@@ -88,11 +93,25 @@ export const DashboardHeader = ({ urlInput, setUrlInput, handleAnalyze, isLoadin
       )}
 
       {analyzedUrl && !error && (
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-2 text-sm text-slate-600">
-          <Activity className="w-4 h-4 text-[#00509d]" />
-          <span>
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
+          <Activity className="w-4 h-4 text-[#00509d] shrink-0" />
+          <span role="status" className="grow break-all">
             Mostrando resultados para: <strong className="text-slate-800">{analyzedUrl}</strong>
+            {analyzedAt && (
+              <span className="block">
+                Análise feita em <time dateTime={analyzedAt}>{formatDate(analyzedAt)}</time>
+              </span>
+            )}
           </span>
+          <button
+            type="button"
+            onClick={onReanalyze}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-[#00509d] text-[#00509d] font-medium hover:bg-slate-50 transition-colors disabled:opacity-70"
+          >
+            <RefreshCw className="w-4 h-4" />
+            {isLoading ? 'Analisando…' : 'Reanalisar'}
+          </button>
         </div>
       )}
     </header>

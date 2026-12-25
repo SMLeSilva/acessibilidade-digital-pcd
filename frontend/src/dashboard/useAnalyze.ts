@@ -10,14 +10,14 @@ export const useAnalyze = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const analyzeUrl = async (url: string) => {
+  const analyzeUrl = async (url: string, force = false) => {
     if (!url) return;
     setIsLoading(true); setError(null);
     try {
       const response = await fetch(`${API_URL}/api/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ url })
+        body: JSON.stringify(force ? { url, force } : { url })
       });
       if (!response.ok) throw new Error(`Erro na API: ${response.statusText}`);
       const result: DashboardData = await response.json();

@@ -19,6 +19,7 @@ export interface DashboardData {
   };
   total_issues: number;
   issues: Issue[];
+  analyzed_at?: string;
 }
 
 export interface Recommendation {

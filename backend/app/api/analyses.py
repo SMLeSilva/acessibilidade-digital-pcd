@@ -7,7 +7,7 @@ from app.utils.scraper import fetch_and_parse
 from app.core.analyzer import analyze_accessibility
 from app.core.scoring import calculate_scores
 from app.db.database import get_session
-from app.db.models import SiteAnalysis
+from app.db.models import SiteAnalysis, utc_now
 
 
 router = APIRouter()
@@ -15,6 +15,7 @@ router = APIRouter()
 
 class AnalyzeRequest(BaseModel):
     url: HttpUrl = "https://www.google.com"
+    force: bool = False  # ignora o cache e reanalisa a URL
 
 def normalize_url(url: str) -> str:
     return url.rstrip("/")
@@ -25,7 +26,7 @@ async def analyze_url(request: AnalyzeRequest, session: Session = Depends(get_se
     target_url = normalize_url(str(request.url))
 
     existing_analysis = session.exec(select(SiteAnalysis).where(SiteAnalysis.url == target_url)).first()
-    if existing_analysis:
+    if existing_analysis and not request.force:
         return {
             "id": existing_analysis.id,
             "url": existing_analysis.url,
@@ -37,7 +38,8 @@ async def analyze_url(request: AnalyzeRequest, session: Session = Depends(get_se
                 "auditory_score": existing_analysis.auditory_score,
             },
             "total_issues": len(json.loads(existing_analysis.issues_json)),
-            "issues": json.loads(existing_analysis.issues_json)
+            "issues": json.loads(existing_analysis.issues_json),
+            "analyzed_at": existing_analysis.created_at.isoformat()
         }
 
     soup = await fetch_and_parse(target_url)
@@ -50,15 +52,23 @@ async def analyze_url(request: AnalyzeRequest, session: Session = Depends(get_se
     issues = analyze_accessibility(soup)
     scores = calculate_scores(issues)
     
-    analysis_record = SiteAnalysis(
-        url=target_url,
-        overall_score=scores["overall_score"],
-        visual_score=scores["visual_score"],
-        motor_score=scores["motor_score"],
-        cognitive_score=scores["cognitive_score"],
-        auditory_score=scores["auditory_score"],
-        issues_json=json.dumps(issues)
-    )
+    result = {
+        "overall_score": scores["overall_score"],
+        "visual_score": scores["visual_score"],
+        "motor_score": scores["motor_score"],
+        "cognitive_score": scores["cognitive_score"],
+        "auditory_score": scores["auditory_score"],
+        "issues_json": json.dumps(issues)
+    }
+
+    if existing_analysis:
+        # Reanálise: atualiza o mesmo registro, mantendo o id
+        analysis_record = existing_analysis
+        for field, value in result.items():
+            setattr(analysis_record, field, value)
+        analysis_record.created_at = utc_now()
+    else:
+        analysis_record = SiteAnalysis(url=target_url, **result)
     
     session.add(analysis_record)
     session.commit()
@@ -69,5 +79,6 @@ async def analyze_url(request: AnalyzeRequest, session: Session = Depends(get_se
         "url": analysis_record.url,
         "scores": scores,
         "total_issues": len(issues),
-        "issues": issues
+        "issues": issues,
+        "analyzed_at": analysis_record.created_at.isoformat()
     }

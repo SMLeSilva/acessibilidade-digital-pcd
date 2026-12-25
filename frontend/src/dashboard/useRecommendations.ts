@@ -5,7 +5,7 @@ const API_URL = import.meta.env.MODE === 'production'
   ? 'https://acessibilidade-digital-pcd.onrender.com' 
   : 'http://localhost:8000';
 
-export const useRecommendations = (analysisId?: number) => {
+export const useRecommendations = (analysisId?: number, analyzedAt?: string) => {
   const [recommendationsData, setRecommendationsData] = useState<RecommendationsResponse | null>(null);
   const [isLoadingRecs, setIsLoadingRecs] = useState(false);
   const [errorRecs, setErrorRecs] = useState<string | null>(null);
@@ -26,7 +26,8 @@ export const useRecommendations = (analysisId?: number) => {
       }
     };
     fetchRecommendations();
-  }, [analysisId]);
+    // A reanálise mantém o id, então a data também precisa disparar a busca
+  }, [analysisId, analyzedAt]);
 
   return { recommendationsData, isLoadingRecs, errorRecs };
 };

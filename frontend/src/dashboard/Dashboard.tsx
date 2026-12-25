@@ -19,7 +19,7 @@ const CATEGORY_INFO: Record<string, string> = {
 const Dashboard = () => {
   const [urlInput, setUrlInput] = useState('');
   const { data, isLoading, error, analyzeUrl } = useAnalyze();
-  const { recommendationsData, isLoadingRecs } = useRecommendations(data?.id);
+  const { recommendationsData, isLoadingRecs } = useRecommendations(data?.id, data?.analyzed_at);
 
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +45,8 @@ const Dashboard = () => {
           isLoading={isLoading}
           error={error}
           analyzedUrl={data?.url}
+          analyzedAt={data?.analyzed_at}
+          onReanalyze={() => data && analyzeUrl(data.url, true)}
         />
 
         {data && !error && (
