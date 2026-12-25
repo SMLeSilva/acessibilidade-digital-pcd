@@ -15,5 +15,13 @@ const IMPACT_CONFIG: Record<string, ImpactStyle> = {
   leve: { color: 'text-blue-700', bg: 'bg-blue-50', Icon: Info, label: 'Atrapalha um pouco', technicalLabel: 'leve' }
 };
 
+const IMPACT_ORDER = ['critico', 'medio', 'leve'];
+
+/** Menor peso = maior impacto; valores desconhecidos vão para o fim. */
+export const getImpactWeight = (impact: string) => {
+  const index = IMPACT_ORDER.indexOf(impact.toLowerCase());
+  return index === -1 ? IMPACT_ORDER.length : index;
+};
+
 export const getImpactStyle = (impact?: string) =>
   IMPACT_CONFIG[impact?.toLowerCase() ?? ''] ?? IMPACT_CONFIG.leve;
