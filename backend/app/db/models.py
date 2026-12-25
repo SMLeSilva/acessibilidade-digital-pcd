@@ -1,6 +1,10 @@
 from sqlmodel import Field, SQLModel, JSON, Column
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class SiteAnalysis(SQLModel, table=True):
@@ -15,4 +19,4 @@ class SiteAnalysis(SQLModel, table=True):
     
     issues_json: str = Field(default="[]", sa_column=Column(JSON))
     
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utc_now)
