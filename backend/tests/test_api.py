@@ -106,6 +106,18 @@ def test_force_em_url_nova_cria_o_registro(client):
     assert analyze(client, force=True).status_code == 200
 
 
+def test_analises_simultaneas_da_mesma_url_nao_falham(client, site, session, monkeypatch):
+    async def fetch_while_another_request_saves(url):
+        if site.visits == 0:
+            site.visits += 1
+            assert analyze(client).status_code == 200
+        return await site.fetch(url)
+
+    monkeypatch.setattr(analyses, "fetch_and_parse", fetch_while_another_request_saves)
+    assert analyze(client).status_code == 200
+    assert len(session.exec(select(SiteAnalysis)).all()) == 1
+
+
 def test_falha_na_reanalise_preserva_a_anterior(client, site):
     first = analyze(client).json()
     site.html = None

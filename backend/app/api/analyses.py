@@ -68,6 +68,8 @@ async def analyze_url(request: AnalyzeRequest, session: Session = Depends(get_se
         "issues_json": json.dumps(issues)
     }
 
+    # Outra requisição pode ter salvo a mesma URL enquanto a página era aberta
+    existing_analysis = session.exec(select(SiteAnalysis).where(SiteAnalysis.url == target_url)).first()
     if existing_analysis:
         # Reanálise: atualiza o mesmo registro, mantendo o id
         analysis_record = existing_analysis
