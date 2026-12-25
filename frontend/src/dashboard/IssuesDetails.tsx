@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Code, Accessibility } from 'lucide-react';
 import { getImpactStyle } from './impactConfig';
+import { getRuleText } from './ruleTexts';
 
 export interface Issue {
   rule: string;
@@ -29,11 +30,11 @@ export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
           className="w-full flex items-center justify-between p-6 bg-white hover:bg-slate-50 transition-colors focus-visible:-outline-offset-3"
         >
           <span>
-            <span className="block text-lg font-bold text-slate-800 text-left">Detalhes Técnicos das Barreiras</span>
-            <span className="block text-sm text-slate-500 mt-1 text-left">Veja exatamente quais elementos do código precisam de correção.</span>
+            <span className="block text-lg font-bold text-slate-800 text-left">Onde está cada problema no código</span>
+            <span className="block text-sm text-slate-600 mt-1 text-left">Detalhes técnicos para quem vai fazer as correções.</span>
           </span>
           <span className="flex items-center gap-3">
-            <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">{issues.length} problemas</span>
+            <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">{issues.length} {issues.length === 1 ? 'problema' : 'problemas'}</span>
             {isOpen ? <ChevronUp className="text-slate-400" /> : <ChevronDown className="text-slate-400" />}
           </span>
         </button>
@@ -47,10 +48,11 @@ export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
               <div key={index} className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
                   <div>
-                    <h3 className="text-base font-bold text-slate-800">{issue.description}</h3>
+                    <h3 className="text-base font-bold text-slate-800">{getRuleText(issue.rule).title}</h3>
+                    <p className="text-sm text-slate-600 mt-1">{issue.description}</p>
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${impactStyle.bg} ${impactStyle.color}`}>
-                        <impactStyle.Icon className="w-4 h-4" /> Impacto {impactStyle.label}
+                        <impactStyle.Icon className="w-4 h-4" /> {impactStyle.label} (nível {impactStyle.technicalLabel})
                       </span>
                       <span className="text-xs text-slate-600 flex items-center gap-1 border border-slate-200 px-2 py-1 rounded-md bg-slate-50">
                         <Code className="w-3.5 h-3.5" />

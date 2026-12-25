@@ -28,7 +28,7 @@ export const getVerdict = (overallScore: number, categories: Category[], totalIs
       detail:
         overallScore < LOW_SCORE
           ? 'Encontramos problemas que podem impedir pessoas com deficiência de usar o site.'
-          : 'A nota geral não é das piores, mas pelo menos um grupo de pessoas encontra muitas barreiras aqui.',
+          : 'A nota geral esconde um ponto importante: pelo menos um grupo de pessoas encontra muitas barreiras aqui.',
       style: STYLES.low
     };
   }

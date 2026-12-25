@@ -1,5 +1,5 @@
-import { Lightbulb, CheckCircle2, Hammer } from 'lucide-react';
-import { getImpactStyle } from './impactConfig';
+import { Lightbulb, CheckCircle2 } from 'lucide-react';
+import { ProblemCard } from './ProblemCard';
 import type { RecommendationsResponse } from './types';
 
 interface SiteRecommendationsProps {
@@ -30,9 +30,9 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
       <div className="p-6 border-b border-slate-100">
         <div className="flex items-center gap-2 mb-1">
           <Lightbulb className="w-6 h-6 text-amber-500" />
-          <h2 className="text-xl font-bold text-slate-800">Plano de Ação e Recomendações</h2>
+          <h2 className="text-xl font-bold text-slate-800">Problemas encontrados</h2>
         </div>
-        <p className="text-sm text-slate-500">Passos práticos agrupados para resolver os problemas de acessibilidade encontrados.</p>
+        <p className="text-sm text-slate-600">Se você não cuida deste site, mostre esta lista a quem cuida: cada item explica como corrigir.</p>
       </div>
 
       <div className="p-6 bg-slate-50/50">
@@ -41,38 +41,14 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
             <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-emerald-800 mb-2">Nenhum problema encontrado nas regras verificadas</h3>
             <p className="text-emerald-700/90 text-sm max-w-2xl mx-auto">
-              <strong>Por que não há recomendações para este site?</strong> Nossa análise varreu o código fonte e não detectou problemas nas regras verificadas (como ausência de atributos alt, hierarquia quebrada ou labels faltantes). Ainda podem existir barreiras que só uma avaliação manual, de preferência com pessoas com deficiência, consegue identificar.
+              Procuramos falhas comuns, como imagens sem descrição e campos sem nome, e não achamos nenhuma. Ainda podem existir barreiras que só uma avaliação manual, de preferência com pessoas com deficiência, consegue identificar.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {recommendations.map((rec, index) => {
-              const impactStyle = getImpactStyle(rec.impact);
-              return (
-                <div key={index} className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4">
-                  <div className="shrink-0 pt-1">
-                    <div className={`p-2 rounded-full ${impactStyle.bg} ${impactStyle.color}`}>
-                      <Hammer className="w-5 h-5" />
-                    </div>
-                  </div>
-                  <div className="grow">
-                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${impactStyle.bg} ${impactStyle.color}`}>
-                        <impactStyle.Icon className="w-4 h-4" /> Prioridade {impactStyle.label}
-                      </span>
-                      <span className="text-xs text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-full">
-                        {rec.occurrences} ocorrência{rec.occurrences > 1 ? 's' : ''} encontrada{rec.occurrences > 1 ? 's' : ''}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-slate-800 mb-3">{rec.actionable_recommendation}</h3>
-                    <div className="text-xs text-slate-500 flex items-center gap-1">
-                      <strong>Regra originária:</strong>
-                      <code className="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">{rec.rule}</code>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {recommendations.map((rec) => (
+              <ProblemCard key={rec.rule} problem={rec} />
+            ))}
           </div>
         )}
       </div>
