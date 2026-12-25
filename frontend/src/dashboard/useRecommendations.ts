@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { RecommendationsResponse } from './types';
-
-const API_URL = import.meta.env.MODE === 'production' 
-  ? 'https://acessibilidade-digital-pcd.onrender.com' 
-  : 'http://localhost:8000';
+import { API_URL } from './api';
 
 export const useRecommendations = (analysisId?: number, analyzedAt?: string) => {
   const [recommendationsData, setRecommendationsData] = useState<RecommendationsResponse | null>(null);

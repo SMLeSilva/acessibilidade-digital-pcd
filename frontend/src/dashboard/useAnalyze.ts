@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import type { DashboardData } from './types';
-
-const API_URL = import.meta.env.MODE === 'production' 
-  ? 'https://acessibilidade-digital-pcd.onrender.com' 
-  : 'http://localhost:8000';
+import { API_URL } from './api';
 
 export const useAnalyze = () => {
   const [data, setData] = useState<DashboardData | null>(null);

@@ -113,6 +113,17 @@ npm run dev
 ```
 Acesse `http://localhost:5173` no seu navegador para utilizar a plataforma.
 
+### Variáveis de ambiente (opcionais)
+
+Sem nenhuma configuração, valem os endereços padrão do projeto.
+
+| Variável | Onde | Para que serve | Padrão |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | Frontend, lida no build | Endereço da API | `http://localhost:8000` em desenvolvimento e `https://acessibilidade-digital-pcd.onrender.com` em produção |
+| `CORS_ORIGINS` | Backend | Origens autorizadas a chamar a API, separadas por vírgula. Substitui a lista padrão | `http://localhost:5173,https://acessibilidade-digital-pcd.vercel.app` |
+
+No frontend, crie um arquivo `frontend/.env.local` com, por exemplo, `VITE_API_URL=http://localhost:9000`.
+
 ## 📂 Estrutura de Diretórios Resumida
 
 ```text
