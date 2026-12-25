@@ -1,93 +1,92 @@
-# ♿ Plataforma de Acessibilidade Digital PcD
+<p align="center">
+  <img src="assets/header.svg" alt="Acessibilidade — auditoria web WCAG" width="100%">
+</p>
 
-> [!TIP]
-> **Acesse a plataforma ao vivo:** <a href="https://acessibilidade-digital-pcd.vercel.app" target="_blank">👉 Clique aqui para testar</a>
+<p align="center">
+  <strong><a href="https://acessibilidade-digital-pcd.vercel.app">acessibilidade-digital-pcd.vercel.app</a></strong>
+</p>
 
-Uma plataforma **full-stack** desenvolvida para analisar, pontuar e fornecer recomendações práticas sobre a acessibilidade de websites.  
-O projeto automatiza a varredura de código HTML para identificar barreiras técnicas que dificultam ou impedem a navegação de pessoas com deficiências **visuais, motoras, cognitivas e auditivas**, com base nas diretrizes internacionais **WCAG**.
+<p align="center">
+  Esse site funciona para todo mundo? Cole o endereço de uma página pública e a ferramenta<br>
+  mostra, em linguagem simples, as barreiras encontradas — e por onde começar a corrigir.
+</p>
 
----
-
-## 🎯 Sobre o Projeto
-
-Garantir que a web seja inclusiva é uma necessidade fundamental.  
-Esta ferramenta atua como uma **consultoria automatizada**: o usuário insere a URL de um site e a plataforma realiza:
-
-![Preview do Dashboard](./assets/dashboard-preview.png)
-
-- Renderização completa da página  
-- Extração do DOM  
-- Aplicação de heurísticas de acessibilidade  
-
-Ao final, o sistema gera:
-
-- **Nota Geral e Específica**  
-  Pontuações detalhadas por tipo de deficiência (Visual, Motora, Cognitiva e Auditiva)
-
-- **Mapeamento de Barreiras**  
-  Identificação exata de onde os erros ocorrem no código-fonte
-
-- **Plano de Ação**  
-  Recomendações acionáveis agrupadas por prioridade  
-  (Crítico, Médio, Leve)
+<p align="center">
+  <img src="https://img.shields.io/badge/React-111111?style=flat-square&logo=react&logoColor=white" alt="React">
+  <img src="https://img.shields.io/badge/TypeScript-111111?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/FastAPI-111111?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Playwright-111111?style=flat-square&logo=playwright&logoColor=white" alt="Playwright">
+  <img src="https://img.shields.io/badge/WCAG-111111?style=flat-square" alt="WCAG">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-111111?style=flat-square" alt="Licença MIT">
+</p>
 
 ---
 
-## 🏗️ Arquitetura e Tecnologias
+## O que a ferramenta faz
 
-O repositório segue o modelo **cliente-servidor**, separando claramente interface e processamento lógico.
+A tela inicial é uma pergunta — **"Esse site funciona para todo mundo?"** — com um campo para o endereço da página e exemplos clicáveis (gov.br, Wikipédia e example.com) para testar sem pensar em um site.
 
----
+Ao analisar, a plataforma renderiza a página, extrai o DOM e aplica regras de acessibilidade baseadas nas diretrizes internacionais **WCAG**, procurando barreiras para pessoas com deficiências **visuais, motoras, cognitivas e auditivas**.
 
-## 🖥️ Frontend (`/frontend`)
+O resultado foi desenhado para quem não é da área:
 
-Interface interativa e responsiva, focada na visualização clara de dados e métricas.
+- **Veredito primeiro** — uma frase direta sobre o site (por exemplo, "Poucas barreiras" ou "Tem barreiras importantes"), antes de qualquer número.
+- **Notas explicadas por grupo de pessoas** — pontuação geral e por tipo de deficiência (visual, motora, cognitiva e auditiva), traduzidas em linguagem simples.
+- **"Comece por aqui"** — os três problemas de maior impacto, para saber o que corrigir primeiro.
+- **Cada problema em linguagem simples** — título claro e o efeito para a pessoa na frente; o detalhe técnico (regra e critério WCAG) fica recolhido para quem quiser abrir.
+- **Plano de ação** — recomendações acionáveis agrupadas por prioridade (Crítico, Médio, Leve).
+- **Erros amigáveis** — se a página bloqueia robôs, exige login, não existe ou demora demais, a ferramenta explica o que aconteceu e o que fazer, em vez de mostrar um código de erro.
+- **Espera honesta** — durante a análise, as etapas reais e o tempo decorrido aparecem na tela, sem porcentagem inventada. A primeira análise pode demorar se o servidor estiver "dormindo" na hospedagem gratuita.
 
-**Tecnologias:**
+> A nota é uma **estimativa** calculada a partir de regras próprias sobre o HTML da página. Ela **não certifica conformidade** com a WCAG nem com normas da ABNT (NBR), e uma nota alta não garante que o site seja acessível.
 
-- Framework: **React + TypeScript**
-- Estilização: **Tailwind CSS**
-- Visualização de Dados: **Recharts**
-- Ícones: **Lucide React**
+Este projeto é a base prática do meu TCC em auditoria de acessibilidade web, com foco em acessibilidade cognitiva. O estudo que alimenta a ferramenta está em [segundo-cerebro-acessibilidade-cognitiva](https://github.com/SMLeSilva/segundo-cerebro-acessibilidade-cognitiva), um caderno de pesquisa sobre acessibilidade cognitiva na web.
 
-📖 Para mais detalhes sobre a interface, comandos de build e estrutura de componentes, consulte o README do Frontend.
+## Arquitetura
 
----
+O repositório segue o modelo **cliente-servidor**, separando interface e processamento.
 
-## ⚙️ Backend (`/backend`)
+### Frontend (`/frontend`)
 
-API RESTful de alta performance responsável pelo scraping e motor de análise.
+Interface interativa e responsiva, focada na leitura clara do resultado — inclusive por quem usa só o teclado: foco visível, atalho para pular ao resultado e anúncio do veredito para leitores de tela.
 
-**Tecnologias:**
+- **React + TypeScript** (Vite)
+- **Tailwind CSS**
+- **Recharts** para visualização de dados
+- **Lucide React** para ícones
 
-- Framework: **FastAPI**
-- Scraping & Parser:
-  - **Playwright (assíncrono)** para páginas dinâmicas (SPA/SSR)
-  - **BeautifulSoup4** para análise do HTML
-- Banco de Dados: **SQLite** com **SQLModel (ORM)**
-- Integração: **CORS** configurado para comunicação com o frontend
+Detalhes de interface, build e componentes no README do frontend.
 
-📖 Para mais detalhes sobre rotas, regras do analisador e banco de dados, consulte o README do Backend.
+### Backend (`/backend`)
 
----
+API responsável pelo scraping e pelo motor de análise.
 
-## 🚀 Principais Regras Verificadas
+- **FastAPI**
+- **Playwright (assíncrono)** para renderizar páginas dinâmicas (SPA/SSR)
+- **BeautifulSoup4** para analisar o HTML
+- **SQLite** com **SQLModel (ORM)**
+- **CORS** configurado para comunicação com o frontend
+
+Detalhes de rotas, regras do analisador e banco de dados no README do backend.
+
+## Principais regras verificadas
 
 O motor de análise heurística (`analyzer.py`) cobre falhas comuns de acessibilidade, incluindo:
 
-- Imagens sem o atributo `alt` (imagem decorativa com `alt=""` é aceita)  
-- Campos de formulário sem `label` associado  
-- Quebra na hierarquia de cabeçalhos (`<h1>` a `<h6>`)  
-- Ausência do atributo `lang` na tag `<html>`  
-- Links sem propósito discernível  
-- Uso incorreto do atributo `tabindex` (valores maiores que zero)  
+- Imagens sem o atributo `alt` (imagem decorativa com `alt=""` é aceita)
+- Campos de formulário sem `label` associado
+- Quebra na hierarquia de cabeçalhos (`<h1>` a `<h6>`)
+- Ausência do atributo `lang` na tag `<html>`
+- Links sem propósito discernível
+- Uso incorreto do atributo `tabindex` (valores maiores que zero)
 - Uso de tags obsoletas e prejudiciais (`<marquee>`, `<blink>`)
 
----
+## Qualidade
 
-## ⚠️ Limitações
+- **124 testes automatizados** (pytest) cobrindo as regras do analisador, o cálculo de notas e a API.
+- **CI no GitHub Actions** a cada push: testes do backend e lint + build do frontend.
 
-A nota é uma **estimativa** calculada a partir de regras próprias sobre o HTML da página. Ela **não certifica conformidade** com a WCAG nem com normas da ABNT (NBR), e uma nota alta não garante que o site seja acessível.
+## Limitações
 
 A ferramenta ainda **não verifica**:
 
@@ -104,14 +103,12 @@ Outros pontos a considerar:
 
 Uma avaliação completa exige testes manuais, de preferência com a participação de pessoas com deficiência.
 
----
+## Como rodar localmente
 
-## 🛠️ Como Executar o Projeto Localmente
+É preciso iniciar os dois serviços em paralelo.
 
-Para rodar o ecossistema completo, você precisará iniciar os dois serviços paralelamente.
+### 1. Backend
 
-### 1. Iniciando o Backend
-Abra um terminal, navegue até a pasta do backend e inicie o servidor FastAPI (geralmente executado na porta `8000`):
 ```bash
 cd backend
 # Crie e ative um ambiente virtual (Python 3.10 ou superior)
@@ -122,21 +119,21 @@ python -m venv .venv
 pip install -r requirements.txt
 # Instale os navegadores do Playwright
 playwright install chromium
-# Inicie o servidor
+# Inicie o servidor (porta 8000)
 uvicorn main:app --reload
 ```
 
-### 2. Iniciando o Frontend
-Em um novo terminal, navegue até a pasta do frontend e inicie o servidor de desenvolvimento (geralmente executado na porta `5173`):
+### 2. Frontend
+
+Em um novo terminal:
 
 ```bash
 cd frontend
-# Instale as dependências
 npm install
-# Inicie o projeto
 npm run dev
 ```
-Acesse `http://localhost:5173` no seu navegador para utilizar a plataforma.
+
+Acesse `http://localhost:5173` no navegador.
 
 ### 3. Testes e verificações
 
@@ -161,7 +158,7 @@ Sem nenhuma configuração, valem os endereços padrão do projeto.
 
 No frontend, crie um arquivo `frontend/.env.local` com, por exemplo, `VITE_API_URL=http://localhost:9000`.
 
-## 📂 Estrutura de Diretórios Resumida
+## Estrutura de diretórios
 
 ```text
 /
@@ -193,6 +190,6 @@ No frontend, crie um arquivo `frontend/.env.local` com, por exemplo, `VITE_API_U
 └── README.md                   # Este arquivo
 ```
 
-## 📄 Licença
+## Licença
 
 Distribuído sob a licença MIT. Veja o arquivo [LICENSE](./LICENSE).
