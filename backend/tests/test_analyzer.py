@@ -5,6 +5,7 @@ from app.core.analyzer import analyze_accessibility
 
 # (regra, HTML que dispara, HTML que não dispara)
 RULE_CASES = [
+    ("missing_alt_text", '<img src="a.png">', '<img src="a.png" alt="Logo">'),
     (
         "missing_form_label",
         '<input type="text" id="nome">',
@@ -80,6 +81,44 @@ def test_campo_com_rotulo_ou_que_dispensa_rotulo(html):
 def test_atributos_dao_nome_a_link_e_botao(attr):
     assert find_issues(f'<a href="/" {attr}></a>', "link_without_discernible_text") == []
     assert find_issues(f"<button {attr}></button>", "button_without_accessible_name") == []
+
+
+@pytest.mark.parametrize("img", ['<img src="a.png" alt="">', '<img src="a.png" alt>'])
+def test_imagem_decorativa_com_alt_vazio_nao_e_erro(img):
+    assert find_issues(img, "missing_alt_text") == []
+
+
+NAMING_CONTENT = [
+    '<img src="a.png" alt="Início">',
+    "<svg><title>Início</title><path/></svg>",
+    '<svg role="img" aria-label="Início"></svg>',
+]
+
+UNNAMED_CONTENT = [
+    '<img src="a.png" alt="">',
+    '<img src="a.png">',
+    "<svg><path/></svg>",
+    '<img src="a.png" alt="Início" aria-hidden="true">',
+    '<span aria-hidden="true"><img src="a.png" alt="Início"></span>',
+]
+
+
+@pytest.mark.parametrize("content", NAMING_CONTENT)
+def test_imagem_ou_svg_da_nome_a_link_e_botao(content):
+    assert find_issues(f'<a href="/">{content}</a>', "link_without_discernible_text") == []
+    assert find_issues(f"<button>{content}</button>", "button_without_accessible_name") == []
+
+
+@pytest.mark.parametrize("content", UNNAMED_CONTENT)
+def test_imagem_ou_svg_sem_nome_nao_nomeia_link_nem_botao(content):
+    assert len(find_issues(f'<a href="/">{content}</a>', "link_without_discernible_text")) == 1
+    assert len(find_issues(f"<button>{content}</button>", "button_without_accessible_name")) == 1
+
+
+def test_aria_labelledby_so_da_nome_se_a_referencia_existir():
+    html = '<span id="r">Menu</span><button aria-labelledby="{}"></button>'
+    assert find_issues(html.format("r"), "button_without_accessible_name") == []
+    assert len(find_issues(html.format("inexistente"), "button_without_accessible_name")) == 1
 
 
 def test_issue_tem_os_campos_usados_pela_api():

@@ -1,4 +1,23 @@
 ﻿from bs4 import BeautifulSoup
+from bs4.element import Tag
+
+def is_aria_hidden(element: Tag) -> bool:
+    return element.get('aria-hidden') == 'true' or element.find_parent(attrs={'aria-hidden': 'true'}) is not None
+
+def has_accessible_name(element: Tag, soup: BeautifulSoup) -> bool:
+    # get_text também inclui o <title> interno de um SVG
+    if element.get_text(strip=True): return True
+    if any((element.get(attr) or '').strip() for attr in ['aria-label', 'title']): return True
+
+    for ref_id in (element.get('aria-labelledby') or '').split():
+        ref = soup.find(id=ref_id)
+        if ref and (ref.get_text(strip=True) or (ref.get('aria-label') or '').strip()): return True
+
+    for child in element.find_all(['img', 'svg']):
+        if is_aria_hidden(child): continue
+        names = [child.get('aria-label'), child.get('alt') if child.name == 'img' else None]
+        if any((name or '').strip() for name in names): return True
+    return False
 
 def check_images_alt(soup: BeautifulSoup) -> list:
     issues = []
@@ -7,14 +26,15 @@ def check_images_alt(soup: BeautifulSoup) -> list:
         if not src and not data_src: continue
         if img.find_parent('noscript') or img.get('role') == 'presentation' or img.get('aria-hidden') == 'true': continue
         if img.get('width') in ['0', '1'] and img.get('height') in ['0', '1']: continue
-        if not img.get('alt') or img.get('alt').strip() == "":
+        # alt="" é a forma correta de marcar imagem decorativa; o erro é a ausência do atributo
+        if not img.has_attr('alt'):
             issues.append({
                 "rule": "missing_alt_text",
                 "line": img.sourceline if hasattr(img, 'sourceline') else None,
                 "element": str(img),
                 "impact": "critico",
                 "disabilities_affected": ["visual", "cognitiva"],
-                "description": "Imagem sem texto alternativo (atributo 'alt')."
+                "description": "Imagem sem o atributo 'alt'."
             })
     return issues
 
@@ -75,14 +95,14 @@ def check_language_attribute(soup: BeautifulSoup) -> list:
 def check_link_purpose(soup: BeautifulSoup) -> list:
     issues = []
     for a_tag in soup.find_all('a', href=True):
-        if not a_tag.get_text(strip=True) and not a_tag.get('aria-label') and not a_tag.get('title'):
+        if not has_accessible_name(a_tag, soup):
             issues.append({
                 "rule": "link_without_discernible_text",
                 "line": a_tag.sourceline if hasattr(a_tag, 'sourceline') else None,
                 "element": str(a_tag),
                 "impact": "critico",
                 "disabilities_affected": ["visual", "cognitiva"],
-                "description": "Link sem texto discernível, 'aria-label' ou 'title'. Leitores de tela não conseguirão descrever o propósito do link."
+                "description": "Link sem nome acessível (texto, imagem com 'alt', 'aria-label' ou 'title'). Leitores de tela não conseguirão descrever o propósito do link."
             })
     return issues
 
@@ -134,14 +154,14 @@ def check_tabindex_usage(soup: BeautifulSoup) -> list:
 def check_button_names(soup: BeautifulSoup) -> list:
     issues = []
     for button in soup.find_all('button'):
-        if not button.get_text(strip=True) and not button.get('aria-label') and not button.get('title'):
+        if not has_accessible_name(button, soup):
             issues.append({
                 "rule": "button_without_accessible_name",
                 "line": button.sourceline if hasattr(button, 'sourceline') else None,
                 "element": str(button),
                 "impact": "critico",
                 "disabilities_affected": ["visual", "cognitiva"],
-                "description": "Botão sem nome acessível (texto, aria-label ou title). Leitores de tela não conseguirão identificar a função do botão."
+                "description": "Botão sem nome acessível (texto, imagem com 'alt', 'aria-label' ou 'title'). Leitores de tela não conseguirão identificar a função do botão."
             })
     return issues
 
