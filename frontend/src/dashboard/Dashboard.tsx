@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAnalyze } from './useAnalyze';
 import { DashboardHeader } from './DashboardHeader';
+import { AnalysisProgress } from './AnalysisProgress';
 import { AnalyzedSite } from './AnalyzedSite';
 import { ErrorMessage } from './ErrorMessage';
 import { ScoreOverview } from './ScoreOverview';
@@ -26,7 +27,7 @@ const Dashboard = () => {
   };
 
   const renderContent = () => {
-    if (run) return <p role="status">Analisando o site…</p>;
+    if (run) return <AnalysisProgress key={run.startedAt} run={run} onRetry={retry} />;
     if (error) return <ErrorMessage error={error} onRetry={retry} />;
     if (!result) return null;
 
