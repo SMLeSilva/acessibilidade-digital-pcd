@@ -60,6 +60,14 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 p-6 md:p-8 font-sans">
+      {result && !run && !error && (
+        <a
+          href="#resultado"
+          className="sr-only focus:not-sr-only focus:inline-block focus:mb-4 focus:px-4 focus:py-2 focus:bg-white focus:text-[#00509d] focus:font-medium focus:underline"
+        >
+          Pular para o resultado
+        </a>
+      )}
       <div className="max-w-7xl mx-auto">
         <DashboardHeader
           urlInput={urlInput}
@@ -69,7 +77,7 @@ const Dashboard = () => {
           isInvalidUrl={isInvalidUrl}
         />
 
-        <main>{renderContent()}</main>
+        <main id="resultado" tabIndex={-1}>{renderContent()}</main>
       </div>
     </div>
   );
