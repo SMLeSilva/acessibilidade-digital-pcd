@@ -15,23 +15,26 @@ export const CategoryChart = ({ categories, getScoreColor }: CategoryChartProps)
         <h2 className="text-lg font-bold text-slate-800">Comparação entre os grupos</h2>
         <p className="text-sm text-slate-600 mb-6">Onde o site se sai melhor e onde precisa melhorar.</p>
       </div>
-      <table className="sr-only">
-        <caption>Nota por grupo de pessoas, de 0 a 100%</caption>
-        <thead>
-          <tr>
-            <th scope="col">Grupo</th>
-            <th scope="col">Nota</th>
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map((entry) => (
-            <tr key={entry.shortName}>
-              <th scope="row">{entry.name}</th>
-              <td>{isScored(entry) ? formatScore(entry.score) : 'Ainda não avaliamos'}</td>
+      {/* A classe fica no contêiner porque tabelas ignoram a largura do sr-only e criam rolagem lateral */}
+      <div className="sr-only">
+        <table>
+          <caption>Nota por grupo de pessoas, de 0 a 100%</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grupo</th>
+              <th scope="col">Nota</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {categories.map((entry) => (
+              <tr key={entry.shortName}>
+                <th scope="row">{entry.name}</th>
+                <td>{isScored(entry) ? formatScore(entry.score) : 'Ainda não avaliamos'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="h-64 grow" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart accessibilityLayer={false} data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
