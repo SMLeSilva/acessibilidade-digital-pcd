@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAnalyze } from './useAnalyze';
 import { useRecommendations } from './useRecommendations';
 import { DashboardHeader } from './DashboardHeader';
+import { AnalyzedSite } from './AnalyzedSite';
+import { ErrorMessage } from './ErrorMessage';
 import { ScoreOverview } from './ScoreOverview';
 import { CategoryChart } from './CategoryChart';
 import { CategoryDetails } from './CategoryDetails';
 import { SiteRecommendations } from './Recommendations';
 import { IssuesDetails } from './IssuesDetails';
 import { COLORS, getScoreColor } from './scoreColors';
+import { toAnalyzableUrl } from './url';
 
 const CATEGORY_INFO: Record<string, string> = {
   Visual: 'Textos alternativos, rótulos, cabeçalhos, tabelas e zoom, que afetam quem usa leitor de tela ou tem baixa visão. Não avalia contraste.',
@@ -18,12 +21,16 @@ const CATEGORY_INFO: Record<string, string> = {
 
 const Dashboard = () => {
   const [urlInput, setUrlInput] = useState('');
+  const [isInvalidUrl, setIsInvalidUrl] = useState(false);
   const { data, isLoading, error, analyzeUrl } = useAnalyze();
   const { recommendationsData, isLoadingRecs } = useRecommendations(data?.id, data?.analyzed_at);
 
-  const handleAnalyze = (e: React.FormEvent) => {
-    e.preventDefault();
-    analyzeUrl(urlInput);
+  const handleAnalyze = (input: string) => {
+    if (isLoading) return true;
+    const url = toAnalyzableUrl(input);
+    setIsInvalidUrl(!url);
+    if (url) analyzeUrl(url);
+    return url !== null;
   };
 
   const chartData = data
@@ -41,37 +48,45 @@ const Dashboard = () => {
         <DashboardHeader
           urlInput={urlInput}
           setUrlInput={setUrlInput}
-          handleAnalyze={handleAnalyze}
+          onAnalyze={handleAnalyze}
           isLoading={isLoading}
-          error={error}
-          analyzedUrl={data?.url}
-          analyzedAt={data?.analyzed_at}
-          onReanalyze={() => data && analyzeUrl(data.url, true)}
+          isInvalidUrl={isInvalidUrl}
         />
 
-        {data && !error && (
-          <main className="space-y-6">
-            <ScoreOverview
-              overallScore={data.scores.overall_score}
-              totalIssues={data.total_issues}
-              getScoreColor={getScoreColor}
-              neutralColor={COLORS.neutral}
-            />
+        <main>
+          {error && <ErrorMessage error={error} />}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <CategoryChart chartData={chartData} getScoreColor={getScoreColor} />
-              <CategoryDetails
-                chartData={chartData}
-                categoryInfo={CATEGORY_INFO}
-                getScoreColor={getScoreColor}
+          {data && !error && (
+            <div className="space-y-6">
+              <AnalyzedSite
+                url={data.url}
+                analyzedAt={data.analyzed_at}
+                isLoading={isLoading}
+                onReanalyze={() => !isLoading && analyzeUrl(data.url, true)}
               />
+
+              <ScoreOverview
+                overallScore={data.scores.overall_score}
+                totalIssues={data.total_issues}
+                getScoreColor={getScoreColor}
+                neutralColor={COLORS.neutral}
+              />
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <CategoryChart chartData={chartData} getScoreColor={getScoreColor} />
+                <CategoryDetails
+                  chartData={chartData}
+                  categoryInfo={CATEGORY_INFO}
+                  getScoreColor={getScoreColor}
+                />
+              </div>
+
+              <SiteRecommendations data={recommendationsData} isLoading={isLoadingRecs} />
+
+              <IssuesDetails issues={data.issues} />
             </div>
-
-            <SiteRecommendations data={recommendationsData} isLoading={isLoadingRecs} />
-
-            <IssuesDetails issues={data.issues} />
-          </main>
-        )}
+          )}
+        </main>
       </div>
     </div>
   );
