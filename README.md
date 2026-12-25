@@ -75,13 +75,34 @@ API RESTful de alta performance responsável pelo scraping e motor de análise.
 
 O motor de análise heurística (`analyzer.py`) cobre falhas comuns de acessibilidade, incluindo:
 
-- Ausência de texto alternativo (`alt`) em imagens  
+- Imagens sem o atributo `alt` (imagem decorativa com `alt=""` é aceita)  
 - Campos de formulário sem `label` associado  
 - Quebra na hierarquia de cabeçalhos (`<h1>` a `<h6>`)  
 - Ausência do atributo `lang` na tag `<html>`  
 - Links sem propósito discernível  
 - Uso incorreto do atributo `tabindex` (valores maiores que zero)  
 - Uso de tags obsoletas e prejudiciais (`<marquee>`, `<blink>`)
+
+---
+
+## ⚠️ Limitações
+
+A nota é uma **estimativa** calculada a partir de regras próprias sobre o HTML da página. Ela **não certifica conformidade** com a WCAG nem com normas da ABNT (NBR), e uma nota alta não garante que o site seja acessível.
+
+A ferramenta ainda **não verifica**:
+
+- **Contraste** de cores e outros aspectos visuais (o CSS não é carregado na análise)
+- **Interação por teclado**: ordem real de foco, foco visível, armadilhas de teclado e componentes dinâmicos
+- **Mídia**: legendas, transcrições, audiodescrição e Libras
+- **Linguagem**: clareza, complexidade e legibilidade dos textos
+
+Outros pontos a considerar:
+
+- A nota auditiva hoje depende apenas do atributo `lang`, por isso diz pouco sobre barreiras auditivas.
+- Só a página informada é analisada, no estado inicial. Conteúdo carregado depois ou que exige login pode ficar de fora.
+- O resultado de cada URL fica salvo. Use o botão **Reanalisar** para obter uma análise nova.
+
+Uma avaliação completa exige testes manuais, de preferência com a participação de pessoas com deficiência.
 
 ---
 
@@ -93,6 +114,10 @@ Para rodar o ecossistema completo, você precisará iniciar os dois serviços pa
 Abra um terminal, navegue até a pasta do backend e inicie o servidor FastAPI (geralmente executado na porta `8000`):
 ```bash
 cd backend
+# Crie e ative um ambiente virtual (Python 3.10 ou superior)
+python -m venv .venv
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
 # Instale as dependências
 pip install -r requirements.txt
 # Instale os navegadores do Playwright
@@ -113,6 +138,18 @@ npm run dev
 ```
 Acesse `http://localhost:5173` no seu navegador para utilizar a plataforma.
 
+### 3. Testes e verificações
+
+```bash
+# No backend, com o ambiente virtual ativo
+pip install -r requirements-dev.txt
+pytest
+
+# No frontend
+npm run lint
+npm run build
+```
+
 ### Variáveis de ambiente (opcionais)
 
 Sem nenhuma configuração, valem os endereços padrão do projeto.
@@ -128,20 +165,34 @@ No frontend, crie um arquivo `frontend/.env.local` com, por exemplo, `VITE_API_U
 
 ```text
 /
-├── backend/                # API em FastAPI, Banco de Dados e Motor de Análise
+├── .github/workflows/ci.yml    # Testes do backend; lint e build do frontend
+├── assets/                     # Imagens usadas neste README
+├── backend/                    # API em FastAPI, banco de dados e motor de análise
 │   ├── app/
-│   │   ├── api/            # Rotas da aplicação (analyses, recommendations)
-│   │   ├── core/           # Lógica de negócio (analyzer.py, scoring.py)
-│   │   ├── db/             # Modelos e conexão com SQLite
-│   │   └── utils/          # Scripts auxiliares (scraper com Playwright)
-│   ├── main.py             # Ponto de entrada da API
-│   └── README.md           # Documentação específica da API
-│
-├── frontend/               # Aplicação React/Vite
+│   │   ├── api/                # Rotas (analyses.py, recommendations.py)
+│   │   ├── core/               # Regras (analyzer.py), notas (scoring.py) e configuração (config.py)
+│   │   ├── db/                 # Modelos e conexão com SQLite
+│   │   └── utils/              # Scraper com Playwright
+│   ├── tests/                  # Testes automatizados (pytest)
+│   ├── main.py                 # Ponto de entrada da API
+│   ├── requirements.txt        # Dependências de execução
+│   ├── requirements-dev.txt    # Dependências de execução e de teste
+│   ├── dockerfile
+│   ├── docker-compose.yml
+│   └── README.md
+├── frontend/                   # Aplicação React + Vite
+│   ├── public/
 │   ├── src/
-│   │   ├── components/     # Componentes da interface (Dashboard, Charts, etc.)
-│   │   ├── hooks/          # Hooks customizados (useAnalyze, useRecommendations)
-│   │   └── types/          # Definições de tipagem TypeScript
-│   └── README.md           # Documentação específica da interface
-│
-└── README.md               # Este arquivo (Visão geral do projeto)
+│   │   ├── dashboard/          # Componentes, hooks (useAnalyze, useRecommendations), tipos e configuração da API
+│   │   ├── App.tsx
+│   │   ├── App.css             # Tailwind e estilo global de foco
+│   │   └── main.tsx
+│   ├── index.html
+│   └── README.md
+├── LICENSE
+└── README.md                   # Este arquivo
+```
+
+## 📄 Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](./LICENSE).

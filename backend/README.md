@@ -26,6 +26,17 @@ $ uvicorn main:app --reload
 A API estará rodando em `http://localhost:8000`. 
 Você pode testar as rotas e ver a documentação interativa (Swagger) acessando `http://localhost:8000/docs`.
 
+## 🧪 Testes
+
+$ pip install -r requirements-dev.txt
+$ pytest
+
+## 🔁 Reanálise
+
+`POST /api/analyze/` devolve a análise salva quando a URL já foi analisada. Para ignorar o cache e atualizar o registro, envie `"force": true`:
+
+`{"url": "https://exemplo.com", "force": true}`
+
 ## 🐳 Como Executar via Docker
 
 Se preferir não instalar as dependências de Python e os navegadores do Playwright diretamente na sua máquina, você pode subir o ambiente inteiro via Docker:
