@@ -1,10 +1,12 @@
-﻿from fastapi import APIRouter, HTTPException, Depends, status
+﻿from fastapi import APIRouter, Depends, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, HttpUrl
 from sqlmodel import Session, select
 import json
 
 from app.utils.scraper import fetch_and_parse
 from app.core.analyzer import analyze_accessibility
+from app.core.fetch_errors import PageFetchError
 from app.core.scoring import calculate_scores
 from app.db.database import get_session
 from app.db.models import SiteAnalysis, utc_now
@@ -42,11 +44,16 @@ async def analyze_url(request: AnalyzeRequest, session: Session = Depends(get_se
             "analyzed_at": existing_analysis.created_at.isoformat()
         }
 
-    soup = await fetch_and_parse(target_url)
-    if not soup:
-        raise HTTPException(
+    try:
+        soup = await fetch_and_parse(target_url)
+    except PageFetchError as error:
+        return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Não foi possível acessar a URL informada. Verifique se o site está no ar ou se a URL é válida."
+            content={
+                "detail": "Não foi possível acessar a URL informada. Verifique se o site está no ar ou se a URL é válida.",
+                "code": error.code,
+                "site_status": error.site_status
+            }
         )
     
     issues = analyze_accessibility(soup)

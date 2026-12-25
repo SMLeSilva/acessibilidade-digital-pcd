@@ -7,6 +7,7 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from sqlmodel.pool import StaticPool
 
 from app.api import analyses
+from app.core.fetch_errors import PageFetchError
 from app.db.database import get_session
 from app.db.models import SiteAnalysis
 from main import app
@@ -27,7 +28,9 @@ class FakeSite:
 
     async def fetch(self, url):
         self.visits += 1
-        return BeautifulSoup(self.html, "lxml") if self.html else None
+        if self.html is None:
+            raise PageFetchError("blocked", 403)
+        return BeautifulSoup(self.html, "lxml")
 
 
 @pytest.fixture
@@ -108,6 +111,17 @@ def test_falha_na_reanalise_preserva_a_anterior(client, site):
     site.html = None
     assert analyze(client, force=True).status_code == 400
     assert analyze(client).json()["analyzed_at"] == first["analyzed_at"]
+
+
+def test_falha_informa_o_motivo_sem_mudar_o_formato_anterior(client, site):
+    site.html = None
+    response = analyze(client)
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": "Não foi possível acessar a URL informada. Verifique se o site está no ar ou se a URL é válida.",
+        "code": "blocked",
+        "site_status": 403,
+    }
 
 
 def test_recomendacoes_agrupadas_e_ordenadas_por_impacto(client, site):

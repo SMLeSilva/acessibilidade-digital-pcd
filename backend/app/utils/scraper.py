@@ -2,26 +2,28 @@ import asyncio
 import sys
 
 from playwright.async_api import async_playwright
+from playwright.async_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeoutError
 from bs4 import BeautifulSoup
-from typing import Optional
+
+from app.core.fetch_errors import PageFetchError, code_for_status, is_login_redirect
 
 EXCLUDED_RESOURCE_TYPES = {"image", "media", "font", "stylesheet"}
 
-async def fetch_and_parse(url: str) -> Optional[BeautifulSoup]:
+async def fetch_and_parse(url: str) -> BeautifulSoup:
     # No Windows, o uvicorn com --reload usa um event loop que não abre subprocessos,
     # e o Playwright precisa abrir o navegador. Nesse caso, roda em um loop próprio.
     if sys.platform == "win32" and not isinstance(asyncio.get_running_loop(), asyncio.ProactorEventLoop):
         return await asyncio.to_thread(_fetch_in_proactor_loop, url)
     return await _fetch(url)
 
-def _fetch_in_proactor_loop(url: str) -> Optional[BeautifulSoup]:
+def _fetch_in_proactor_loop(url: str) -> BeautifulSoup:
     loop = asyncio.ProactorEventLoop()
     try:
         return loop.run_until_complete(_fetch(url))
     finally:
         loop.close()
 
-async def _fetch(url: str) -> Optional[BeautifulSoup]:
+async def _fetch(url: str) -> BeautifulSoup:
     async with async_playwright() as p:
         browser = await p.chromium.launch(
             headless=True,
@@ -49,14 +51,21 @@ async def _fetch(url: str) -> Optional[BeautifulSoup]:
         try:
             response = await page.goto(url, wait_until="domcontentloaded", timeout=30000)
             
-            if not response or response.status >= 400:
-                print(f"Status inválido: {response.status if response else 'Sem resposta'}")
-                return None
-                
-            html_content = await page.content()
-            return BeautifulSoup(html_content, 'lxml')
-        except Exception as e:
+            if not response:
+                raise PageFetchError("unreachable")
+            if response.status >= 400:
+                raise PageFetchError(code_for_status(response.status), response.status)
+
+            soup = BeautifulSoup(await page.content(), 'lxml')
+            has_password_field = soup.find('input', attrs={'type': 'password'}) is not None
+            if is_login_redirect(url, page.url, has_password_field):
+                raise PageFetchError("login_required", response.status)
+            return soup
+        except PlaywrightTimeoutError as e:
+            print(f"Tempo esgotado no Playwright: {e}")
+            raise PageFetchError("timeout") from e
+        except PlaywrightError as e:
             print(f"Falha no Playwright: {e}")
-            return None
+            raise PageFetchError("unreachable") from e
         finally:
             await browser.close()

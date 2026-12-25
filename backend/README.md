@@ -37,6 +37,19 @@ $ pytest
 
 `{"url": "https://exemplo.com", "force": true}`
 
+## 🚧 Falhas ao abrir a página
+
+Quando a página não pode ser aberta, a rota responde com status 400 e informa o motivo em `code`. O campo `site_status` traz o status HTTP devolvido pelo site, ou `null`:
+
+`{"detail": "Não foi possível acessar a URL informada...", "code": "blocked", "site_status": 403}`
+
+* `blocked`: o site recusou o acesso (403 ou 429).
+* `login_required`: o site pede login (401 ou redirecionamento para uma página de login).
+* `not_found`: a página não existe (404 ou 410).
+* `site_error`: o site respondeu com outro erro.
+* `timeout`: o site não respondeu em 30 segundos.
+* `unreachable`: o endereço não existe ou não aceitou a conexão.
+
 ## 🐳 Como Executar via Docker
 
 Se preferir não instalar as dependências de Python e os navegadores do Playwright diretamente na sua máquina, você pode subir o ambiente inteiro via Docker:
