@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { Info, ExternalLink } from 'lucide-react';
 import { formatScore, type Category } from './categories';
@@ -12,6 +13,11 @@ interface ScoreOverviewProps {
 }
 
 export const ScoreOverview = ({ overallScore, totalIssues, categories, getScoreColor, neutralColor }: ScoreOverviewProps) => {
+  const verdictRef = useRef<HTMLHeadingElement>(null);
+
+  // Ao terminar a análise, leva o leitor de tela e o teclado direto para o veredito
+  useEffect(() => verdictRef.current?.focus(), []);
+
   const pieData = [
     { name: 'Pontuação', value: overallScore },
     { name: 'Faltante', value: 100 - overallScore }
@@ -21,7 +27,7 @@ export const ScoreOverview = ({ overallScore, totalIssues, categories, getScoreC
   return (
     <section aria-labelledby="verdict" className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
       <div className={`p-5 rounded-lg border ${verdict.style}`}>
-        <h2 id="verdict" className="text-2xl md:text-3xl font-bold">{verdict.title}</h2>
+        <h2 id="verdict" ref={verdictRef} tabIndex={-1} className="text-2xl md:text-3xl font-bold">{verdict.title}</h2>
         <p className="mt-2">{verdict.detail}</p>
       </div>
 

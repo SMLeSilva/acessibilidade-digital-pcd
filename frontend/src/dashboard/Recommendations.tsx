@@ -5,7 +5,6 @@ import type { Recommendation, RecommendationsResponse } from './types';
 
 interface SiteRecommendationsProps {
   data: RecommendationsResponse | null;
-  isLoading: boolean;
 }
 
 const TOP_PROBLEMS = 3;
@@ -16,17 +15,14 @@ const byPriority = (a: Recommendation, b: Recommendation) =>
   b.occurrences - a.occurrences ||
   b.disabilities_affected.length - a.disabilities_affected.length;
 
-export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProps) => {
-  if (isLoading) {
+export const SiteRecommendations = ({ data }: SiteRecommendationsProps) => {
+  if (!data) {
     return (
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm motion-safe:animate-pulse" aria-hidden="true">
-        <div className="h-6 bg-slate-200 rounded w-1/4 mb-4" />
-        <div className="h-20 bg-slate-100 rounded" />
-      </div>
+      <p className="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-5">
+        Não conseguimos carregar a explicação dos problemas. Use o botão Reanalisar para tentar de novo.
+      </p>
     );
   }
-
-  if (!data) return null;
 
   if (data.recommendations.length === 0) {
     return (
