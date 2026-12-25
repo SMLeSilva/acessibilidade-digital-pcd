@@ -108,12 +108,19 @@ def check_link_purpose(soup: BeautifulSoup) -> list:
             })
     return issues
 
+# Variações em português, como "Ir para o conteúdo" e "Saltar ao conteúdo"
+SKIP_LINK_PATTERN = re.compile(r'\b(ir|pular|saltar|avançar)\s+(direto\s+)?(para|ao|até)\s+(o\s+)?conte[uú]do')
+
 def check_skip_links(soup: BeautifulSoup) -> list:
     issues = []
     skip_link_found = False
     for a_tag in soup.find_all('a', href=True):
-        link_text = a_tag.get_text(strip=True).lower()
+        link_text = ' '.join(a_tag.get_text(' ').split()).lower()
         if 'pular para' in link_text or 'skip to' in link_text or 'conteúdo principal' in link_text or 'main content' in link_text:
+            skip_link_found = True
+            break
+        # Essas expressões são mais genéricas, então o link precisa apontar para uma âncora
+        if '#' in a_tag['href'] and SKIP_LINK_PATTERN.search(link_text):
             skip_link_found = True
             break
     

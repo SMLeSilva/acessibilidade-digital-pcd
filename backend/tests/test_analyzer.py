@@ -134,6 +134,32 @@ def test_title_de_svg_nao_conta_como_titulo_da_pagina():
     assert len(find_issues(html, "missing_or_empty_title")) == 1
 
 
+@pytest.mark.parametrize(
+    "link",
+    [
+        '<a href="#bodyContent">Ir para o conteúdo</a>',
+        '<a href="https://exemplo.com/#conteudo">Ir para o <span>Conteúdo</span> <span>1</span></a>',
+        '<a href="#c">Saltar ao conteudo</a>',
+        '<a href="#c">Ir direto para o conteúdo</a>',
+        '<a href="#c">Skip to content</a>',
+    ],
+)
+def test_reconhece_variacoes_do_link_de_pular_conteudo(link):
+    assert find_issues(link, "missing_skip_link") == []
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        '<a href="/conteudo">Ir para o conteúdo</a>',
+        '<a href="#topo">Ir para o topo</a>',
+        '<a href="#c">Conteúdo</a>',
+    ],
+)
+def test_link_que_nao_pula_para_o_conteudo_nao_conta(link):
+    assert len(find_issues(link, "missing_skip_link")) == 1
+
+
 def test_issue_tem_os_campos_usados_pela_api():
     [issue] = find_issues("<button></button>", "button_without_accessible_name")
     assert set(issue) == {"rule", "line", "element", "impact", "disabilities_affected", "description"}
