@@ -23,7 +23,7 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
 
   if (!data) return null;
 
-  const { recommendations, total_recommendations } = data;
+  const { recommendations } = data;
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mt-6">
@@ -36,7 +36,7 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
       </div>
 
       <div className="p-6 bg-slate-50/50">
-        {total_recommendations === 0 ? (
+        {recommendations.length === 0 ? (
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-6 text-center">
             <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-emerald-800 mb-2">Nenhuma correção necessária!</h3>

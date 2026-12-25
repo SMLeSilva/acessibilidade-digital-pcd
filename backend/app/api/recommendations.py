@@ -43,6 +43,7 @@ def get_recommendations(analysis_id: int, session: Session = Depends(get_session
         return {
             "analysis_id": analysis.id,
             "url": analysis.url,
+            "total_recommendations": 0,
             "message": "Nenhum problema de acessibilidade encontrado! O site está excelente.",
             "recommendations": []
         }
