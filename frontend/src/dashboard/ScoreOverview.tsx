@@ -39,25 +39,26 @@ export const ScoreOverview = ({ overallScore, totalIssues, getScoreColor, neutra
             <p className="text-sm text-slate-700">
               <strong>Esta nota é uma estimativa.</strong> Ela vem de uma análise automática e{' '}
               <strong>não certifica conformidade</strong> com a WCAG nem com normas da ABNT (NBR). Uma avaliação
-              completa exige testes manuais. Conheça as diretrizes{' '}
+              completa exige testes manuais. Conheça as{' '}
               <a
                 href="https://www.w3.org/WAI/standards-guidelines/wcag/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-[#00509d] hover:text-[#003f7a] hover:underline font-medium transition-colors"
-                title="Saiba mais sobre as Diretrizes de Acessibilidade (WCAG)"
+                className="inline-flex items-center gap-0.5 text-[#00509d] hover:text-[#003f7a] underline font-medium transition-colors"
               >
-                (WCAG) <ExternalLink className="w-3 h-3" />
+                diretrizes WCAG<span className="sr-only"> (abre em nova aba)</span> <ExternalLink className="w-3 h-3" />
               </a>
               .
             </p>
           </div>
         </div>
 
-        <div className="h-40 w-40 mt-6 md:mt-0 shrink-0">
+        {/* Decorativo: a nota já aparece em texto ao lado */}
+        <div className="h-40 w-40 mt-6 md:mt-0 shrink-0" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            <PieChart accessibilityLayer={false}>
               <Pie
+                rootTabIndex={-1}
                 data={pieData}
                 cx="50%"
                 cy="50%"

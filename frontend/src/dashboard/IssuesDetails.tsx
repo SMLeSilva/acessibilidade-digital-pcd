@@ -21,16 +21,23 @@ export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mt-6">
-      <button onClick={() => setIsOpen(!isOpen)} className="w-full flex items-center justify-between p-6 bg-white hover:bg-slate-50 transition-colors focus:outline-none">
-        <div>
-          <h2 className="text-lg font-bold text-slate-800 text-left">Detalhes Técnicos das Barreiras</h2>
-          <p className="text-sm text-slate-500 mt-1 text-left">Veja exatamente quais elementos do código precisam de correção.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">{issues.length} problemas</span>
-          {isOpen ? <ChevronUp className="text-slate-400" /> : <ChevronDown className="text-slate-400" />}
-        </div>
-      </button>
+      <h2>
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-expanded={isOpen}
+          className="w-full flex items-center justify-between p-6 bg-white hover:bg-slate-50 transition-colors focus-visible:-outline-offset-3"
+        >
+          <span>
+            <span className="block text-lg font-bold text-slate-800 text-left">Detalhes Técnicos das Barreiras</span>
+            <span className="block text-sm text-slate-500 mt-1 text-left">Veja exatamente quais elementos do código precisam de correção.</span>
+          </span>
+          <span className="flex items-center gap-3">
+            <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-sm font-medium">{issues.length} problemas</span>
+            {isOpen ? <ChevronUp className="text-slate-400" /> : <ChevronDown className="text-slate-400" />}
+          </span>
+        </button>
+      </h2>
 
       {isOpen && (
         <div className="p-6 border-t border-slate-100 bg-slate-50/50 space-y-4">
@@ -45,7 +52,7 @@ export const IssuesDetails = ({ issues }: IssuesDetailsProps) => {
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${impactStyle.bg} ${impactStyle.color}`}>
                         <impactStyle.Icon className="w-4 h-4" /> Impacto {impactStyle.label}
                       </span>
-                      <span className="text-xs text-slate-400 flex items-center gap-1 border border-slate-200 px-2 py-1 rounded-md bg-slate-50">
+                      <span className="text-xs text-slate-600 flex items-center gap-1 border border-slate-200 px-2 py-1 rounded-md bg-slate-50">
                         <Code className="w-3.5 h-3.5" />
                         Regra: {issue.rule} {issue.line ? `(Linha ${issue.line})` : ''}
                       </span>
