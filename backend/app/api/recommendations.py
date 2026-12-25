@@ -44,7 +44,7 @@ def get_recommendations(analysis_id: int, session: Session = Depends(get_session
             "analysis_id": analysis.id,
             "url": analysis.url,
             "total_recommendations": 0,
-            "message": "Nenhum problema de acessibilidade encontrado! O site está excelente.",
+            "message": "Nenhum problema encontrado nas regras verificadas automaticamente. Isso não garante que o site seja acessível nem certifica conformidade com a WCAG.",
             "recommendations": []
         }
         

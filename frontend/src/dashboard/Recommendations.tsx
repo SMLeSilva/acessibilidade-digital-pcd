@@ -39,9 +39,9 @@ export const SiteRecommendations = ({ data, isLoading }: SiteRecommendationsProp
         {recommendations.length === 0 ? (
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-6 text-center">
             <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-emerald-800 mb-2">Nenhuma correção necessária!</h3>
+            <h3 className="text-lg font-bold text-emerald-800 mb-2">Nenhum problema encontrado nas regras verificadas</h3>
             <p className="text-emerald-700/90 text-sm max-w-2xl mx-auto">
-              <strong>Por que não há recomendações para este site?</strong> Nossa análise varreu o código fonte e não detectou violações nas regras verificadas (como ausência de atributos alt, hierarquia quebrada ou labels faltantes). Isso significa que a página já implementa com excelência as diretrizes fundamentais de acessibilidade mapeadas na plataforma.
+              <strong>Por que não há recomendações para este site?</strong> Nossa análise varreu o código fonte e não detectou problemas nas regras verificadas (como ausência de atributos alt, hierarquia quebrada ou labels faltantes). Ainda podem existir barreiras que só uma avaliação manual, de preferência com pessoas com deficiência, consegue identificar.
             </p>
           </div>
         ) : (

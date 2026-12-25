@@ -1,5 +1,5 @@
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { CheckCircle2, AlertCircle, ExternalLink, Award } from 'lucide-react';
+import { Info, AlertCircle, ExternalLink } from 'lucide-react';
 
 interface ScoreOverviewProps {
   overallScore: number;
@@ -8,11 +8,10 @@ interface ScoreOverviewProps {
   neutralColor: string;
 }
 
-const getConformanceLevel = (score: number) => {
-  if (score >= 95) return { level: 'AAA', label: 'Excelente', bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-200' };
-  if (score >= 80) return { level: 'AA', label: 'Recomendado', bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-200' };
-  if (score >= 50) return { level: 'A', label: 'Básico', bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200' };
-  return { level: 'Crítico', label: 'Abaixo do Padrão', bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200' };
+const getScoreReading = (score: number) => {
+  if (score >= 80) return { label: 'Nota alta', detail: 'As regras verificadas encontraram poucos tipos de problema.', style: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+  if (score >= 50) return { label: 'Nota intermediária', detail: 'As regras verificadas encontraram problemas que merecem correção.', style: 'bg-amber-50 text-amber-800 border-amber-200' };
+  return { label: 'Nota baixa', detail: 'As regras verificadas encontraram muitos tipos de problema. Comece pelos críticos.', style: 'bg-red-50 text-red-800 border-red-200' };
 };
 
 export const ScoreOverview = ({ overallScore, totalIssues, getScoreColor, neutralColor }: ScoreOverviewProps) => {
@@ -21,7 +20,7 @@ export const ScoreOverview = ({ overallScore, totalIssues, getScoreColor, neutra
     { name: 'Faltante', value: 100 - overallScore }
   ];
 
-  const conformance = getConformanceLevel(overallScore);
+  const reading = getScoreReading(overallScore);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -31,19 +30,16 @@ export const ScoreOverview = ({ overallScore, totalIssues, getScoreColor, neutra
 
           <div className="flex items-center gap-4">
             <span className="text-5xl font-extrabold text-slate-800">{overallScore.toFixed(1)}%</span>
-            <div className={`flex flex-col items-center justify-center px-3 py-1 rounded-lg border ${conformance.bg} ${conformance.border} ${conformance.text}`}>
-              <div className="flex items-center gap-1 font-bold text-lg">
-                <Award className="w-4 h-4" />
-                Nível {conformance.level}
-              </div>
-              <span className="text-[10px] uppercase tracking-wider font-semibold opacity-80">{conformance.label}</span>
-            </div>
+            <span className={`px-3 py-1 rounded-lg border font-bold ${reading.style}`}>{reading.label}</span>
           </div>
+          <p className="text-sm text-slate-600 mt-2">{reading.detail}</p>
 
-          <div className="mt-4 flex items-start gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-            <p className="text-sm text-slate-600">
-              Baseado nos padrões internacionais de acessibilidade web{' '}
+          <div className="mt-4 flex items-start gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <Info className="w-5 h-5 text-[#00509d] shrink-0 mt-0.5" />
+            <p className="text-sm text-slate-700">
+              <strong>Esta nota é uma estimativa.</strong> Ela vem de uma análise automática e{' '}
+              <strong>não certifica conformidade</strong> com a WCAG nem com normas da ABNT (NBR). Uma avaliação
+              completa exige testes manuais. Conheça as diretrizes{' '}
               <a
                 href="https://www.w3.org/WAI/standards-guidelines/wcag/"
                 target="_blank"
@@ -53,7 +49,7 @@ export const ScoreOverview = ({ overallScore, totalIssues, getScoreColor, neutra
               >
                 (WCAG) <ExternalLink className="w-3 h-3" />
               </a>
-              . Quanto maior, mais inclusivo é o seu site.
+              .
             </p>
           </div>
         </div>

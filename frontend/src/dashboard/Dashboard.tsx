@@ -10,10 +10,10 @@ import { IssuesDetails } from './IssuesDetails';
 import { COLORS, getScoreColor } from './scoreColors';
 
 const CATEGORY_INFO: Record<string, string> = {
-  Visual: 'Cores, contrastes e suporte a leitores de tela para pessoas com baixa visão ou cegueira.',
-  Motor: 'Facilidade de navegar pelo site usando apenas o teclado ou comandos de voz.',
-  Cognitivo: 'Textos claros, design simples e sem distrações que atrapalhem o entendimento.',
-  Auditivo: 'Presença de legendas e textos alternativos para conteúdos em áudio e vídeo.'
+  Visual: 'Textos alternativos, rótulos, cabeçalhos, tabelas e zoom, que afetam quem usa leitor de tela ou tem baixa visão. Não avalia contraste.',
+  Motor: 'Ordem de foco (tabindex), link para pular ao conteúdo, foco automático e rótulos de campos. Não testa a navegação real por teclado.',
+  Cognitivo: 'Rótulos, hierarquia de cabeçalhos, nomes de links e botões e tags animadas. Não avalia a clareza da linguagem.',
+  Auditivo: 'Por enquanto, considera apenas o idioma declarado da página. Não avalia legendas, transcrições nem Libras.'
 };
 
 const Dashboard = () => {
